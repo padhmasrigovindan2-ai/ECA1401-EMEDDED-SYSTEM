@@ -1,0 +1,63 @@
+const int gasSensor = A0;
+const int pirSensor = 2;
+const int trigPin = 6;
+const int echoPin = 7;
+const int buzzer = 3;
+const int led = 4;
+
+int gasValue;
+int motion;
+long duration;
+int distance;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(pirSensor, INPUT);
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(buzzer, OUTPUT);
+  pinMode(led, OUTPUT);
+
+  Serial.println("SMART HOME SAFETY SYSTEM");
+  Serial.println("System Started");
+}
+
+void loop() {
+  gasValue = analogRead(gasSensor);
+  motion = digitalRead(pirSensor);
+
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH, 30000);
+  distance = duration * 0.034 / 2;
+
+  Serial.print("Gas: ");
+  Serial.println(gasValue);
+
+  Serial.print("Motion: ");
+  Serial.println(motion);
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  if (gasValue > 400 || motion == HIGH ||
+      (distance > 0 && distance < 50)) {
+
+    digitalWrite(buzzer, HIGH);
+    digitalWrite(led, HIGH);
+    Serial.println("WARNING! ALERT DETECTED");
+
+  } else {
+    digitalWrite(buzzer, LOW);
+    digitalWrite(led, LOW);
+    Serial.println("SAFE");
+  }
+
+  delay(1000);
+}
